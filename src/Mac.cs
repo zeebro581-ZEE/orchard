@@ -23,7 +23,7 @@ using SD = System.Drawing;
 using Path = System.Windows.Shapes.Path;
 using WF = System.Windows.Forms;
 
-namespace Scenery
+namespace Orchard
 {
     public sealed class WidgetSpot
     {
@@ -90,7 +90,7 @@ namespace Scenery
         public readonly Mac Of; public readonly Canvas C = new Canvas(); public Point From = new Point(.5, 0); public double Small = .90; protected bool Takes; bool leaving;
         public MacWindow(Mac m, double x, double y, double w, double h)
         {
-            Of = m; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize; ShowActivated = false; WindowStartupLocation = WindowStartupLocation.Manual; Title = "Scenery"; Left = x + Mac.Away; Top = y; Width = w; Height = h; Content = C; UseLayoutRounding = true;
+            Of = m; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize; ShowActivated = false; WindowStartupLocation = WindowStartupLocation.Manual; Title = "Orchard"; Left = x + Mac.Away; Top = y; Width = w; Height = h; Content = C; UseLayoutRounding = true;
             SourceInitialized += (o, e) => { IntPtr q = H; MacSys.SetWindowLong(q, -20, MacSys.GetWindowLong(q, -20) | (Takes ? 0 : 0x08000000) | 0x80); };
         }
         public IntPtr H { get { return new WindowInteropHelper(this).Handle; } }
@@ -386,7 +386,7 @@ namespace Scenery
         /// Pictures for a photo widget that was given none: those of the wallpapers.
         internal List<string> Walls() { return App.I.Store.S.Scenes.SelectMany(s => s.Kind == "photo" ? new[] { s.Image } : s.Photos.ToArray()).Where(x => x != null).Select(App.I.Store.Path_).Where(File.Exists).ToList(); }
 
-        static string Get(string url) { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = 12000; q.UserAgent = "Scenery"; using (WebResponse r = q.GetResponse()) using (StreamReader s = new StreamReader(r.GetResponseStream())) return s.ReadToEnd(); }
+        static string Get(string url) { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = 12000; q.UserAgent = "Orchard"; using (WebResponse r = q.GetResponse()) using (StreamReader s = new StreamReader(r.GetResponseStream())) return s.ReadToEnd(); }
         readonly Dictionary<string, Sky> skies = new Dictionary<string, Sky>(); readonly HashSet<string> asked = new HashSet<string>(); internal Sky SkyOf(WidgetSpot s) { Sky k; return skies.TryGetValue(s.City ?? S.City, out k) ? k : null; } internal Sky Sky { get { return skies.Values.FirstOrDefault(); } }
         /// From open-meteo.com, for the city of each weather widget. Sent: where that city lies, and nothing about the user.
         void Weather()
@@ -395,7 +395,7 @@ namespace Scenery
             {
                 string n = n0; Sky have; if (asked.Contains(n) || skies.TryGetValue(n, out have) && (DateTime.Now - have.When).TotalMinutes < 30) continue; asked.Add(n); City c = City.Get(n, "Dubai"); System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
                 string url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.Lat.ToString(inv) + "&longitude=" + c.Lon.ToString(inv) + "&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,apparent_temperature&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=7";
-                Task.Run(() => Scenery.Sky.Read(Get(url))).ContinueWith(t => bar.Dispatcher.BeginInvoke((Action)(() => { asked.Remove(n); if (t.IsFaulted) SkyError = "No connection"; else { skies[n] = t.Result; SkyError = null; } Redraw("weather"); })));
+                Task.Run(() => Orchard.Sky.Read(Get(url))).ContinueWith(t => bar.Dispatcher.BeginInvoke((Action)(() => { asked.Remove(n); if (t.IsFaulted) SkyError = "No connection"; else { skies[n] = t.Result; SkyError = null; } Redraw("weather"); })));
             }
         }
         internal Dictionary<string, double> Rates; DateTime ratesAt; bool ratesAsked;

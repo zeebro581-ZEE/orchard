@@ -19,7 +19,7 @@ using System.Windows.Threading;
 using SD = System.Drawing;
 using Path = System.Windows.Shapes.Path;
 
-namespace Scenery
+namespace Orchard
 {
     sealed class Sky
     {

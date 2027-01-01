@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace Scenery
+namespace Orchard
 {
     public static class Digits
     {

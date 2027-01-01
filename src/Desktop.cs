@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace Scenery
+namespace Orchard
 {
     static class Win
     {
@@ -57,7 +57,7 @@ namespace Scenery
         {
             Area = area; Parent = parent; Win.RECT r; Win.GetWindowRect(parent, out r);
             // layered: the desktop's own window has no picture of its own to draw children into
-            CreateHandle(new CreateParams { Caption = "Scenery", X = area.X - r.L, Y = area.Y - r.T, Width = area.Width, Height = area.Height, Parent = parent, Style = 0x40000000 | 0x04000000, ExStyle = 0x80000 | 0x8000000 | 0x20 });
+            CreateHandle(new CreateParams { Caption = "Orchard", X = area.X - r.L, Y = area.Y - r.T, Width = area.Width, Height = area.Height, Parent = parent, Style = 0x40000000 | 0x04000000, ExStyle = 0x80000 | 0x8000000 | 0x20 });
             Win.SetLayeredWindowAttributes(Handle, 0, 255, 2);
         }
         public Bitmap Picture { get { return pic; } }
@@ -86,7 +86,7 @@ namespace Scenery
         public Func<bool> Wanted; public Action Long, Hot, Shell, Now, Find; public readonly TouchPad Pad = new TouchPad(); public bool HotOk;
         public Press()
         {
-            CreateHandle(new CreateParams { Caption = "Scenery input", Style = unchecked((int)0x80000000), ExStyle = 0x80 });
+            CreateHandle(new CreateParams { Caption = "Orchard input", Style = unchecked((int)0x80000000), ExStyle = 0x80 });
             foreach (Win.RID d in new[] { new Win.RID { Page = 1, Usage = 2, Flags = 0x100, Target = Handle }, new Win.RID { Page = 13, Usage = 5, Flags = 0x100, Target = Handle } }) Win.RegisterRawInputDevices(new[] { d }, 1, Marshal.SizeOf(typeof(Win.RID))); // the mouse, and the touchpad
             HotOk = Win.RegisterHotKey(Handle, 1, 0x4000 | 2 | 1, (int)Keys.W); // Ctrl+Alt+W
             Win.RegisterHotKey(Handle, 2, 0x4000 | 2 | 1, (int)Keys.L); Win.RegisterHotKey(Handle, 3, 0x4000 | 1, (int)Keys.Space); // Alt+Space, where the Mac has its own; fails quietly when rustyfiles holds it

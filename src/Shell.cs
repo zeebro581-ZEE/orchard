@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 using SD = System.Drawing;
 using LinearGradientBrush = System.Drawing.Drawing2D.LinearGradientBrush;
 
-namespace Scenery
+namespace Orchard
 {
     public sealed class AppItem { public string Id, Name, Exe; public string Launch { get { return Id.StartsWith("exe:") ? Id.Substring(4) : "shell:AppsFolder\\" + Id; } } }
 

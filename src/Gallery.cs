@@ -14,7 +14,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using SD = System.Drawing;
 
-namespace Scenery
+namespace Orchard
 {
     /// A spring without overshoot by default, as the iPhone's are described: by how long it takes and how much it bounces.
     sealed class Spring
@@ -82,7 +82,7 @@ namespace Scenery
 
         public Gallery(Store s, int slide = 0)
         {
-            store = s; quick = slide; System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency; Closed += (o, e) => System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.Interactive; painter = new Painter(s); Title = "Scenery"; WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; Background = Brushes.Black; WindowStartupLocation = WindowStartupLocation.Manual; UseLayoutRounding = true;
+            store = s; quick = slide; System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency; Closed += (o, e) => System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.Interactive; painter = new Painter(s); Title = "Orchard"; WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; Background = Brushes.Black; WindowStartupLocation = WindowStartupLocation.Manual; UseLayoutRounding = true;
             W = SystemParameters.PrimaryScreenWidth; H = SystemParameters.PrimaryScreenHeight; Left = 0; Top = 0; Width = W; Height = H; px = System.Windows.Forms.Screen.PrimaryScreen.Bounds.Width / W; Content = root;
             root.Children.Add(cards); root.Children.Add(over); root.Children.Add(page); page.Width = W; page.Height = H; page.Background = Brushes.Black; page.Visibility = Visibility.Hidden; Z = H / 1600;
             foreach (Scene x in s.S.Scenes) Insert(list.Count, x); cur = Math.Max(0, s.S.Scenes.FindIndex(x => x.Id == s.Active.Id)); pos.Jump(cur); Chrome();
@@ -239,7 +239,7 @@ namespace Scenery
         void Delete()
         {
             if (list.Count == 1) { Now.Up.To = 0; Kick(); return; }
-            Ask_("Delete This Wallpaper?", "Its picture in Scenery is removed. Your original photo is not touched.", "Delete", () =>
+            Ask_("Delete This Wallpaper?", "Its picture in Orchard is removed. Your original photo is not touched.", "Delete", () =>
             {
                 Card c = Now; cards.Children.Remove(c.Face); list.Remove(c); store.S.Scenes.Remove(c.S); cur = Math.Min(cur, list.Count - 1); if (store.S.Active == c.S.Id) { store.S.Active = Now.S.Id; App.I.Refresh(); } store.Save(); pos.Jump(cur + .6); pos.To = cur; Dots(); if (!Now.Sharp) Ask(Now, true); Kick();
             });

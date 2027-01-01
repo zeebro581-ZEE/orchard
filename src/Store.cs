@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-namespace Scenery
+namespace Orchard
 {
     public sealed class Saved
     {

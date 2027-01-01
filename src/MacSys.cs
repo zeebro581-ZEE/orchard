@@ -11,7 +11,7 @@ using Windows.Devices.Radios;
 using Windows.Foundation;
 using Windows.Media.Control;
 
-namespace Scenery
+namespace Orchard
 {
     static class MacSys
     {

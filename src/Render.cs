@@ -11,7 +11,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
-namespace Scenery
+namespace Orchard
 {
     /// One wallpaper with its look. Plain data, saved as JSON.
     public sealed class Scene

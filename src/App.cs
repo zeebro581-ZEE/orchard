@@ -11,38 +11,41 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using WF = System.Windows.Forms;
 
-[assembly: AssemblyTitle("Scenery")]
-[assembly: AssemblyProduct("Scenery")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyTitle("Orchard")]
+[assembly: AssemblyProduct("Orchard")]
+[assembly: AssemblyVersion("0.1.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
-namespace Scenery
+namespace Orchard
 {
     public sealed class App
     {
         public static App I; public readonly Store Store; public readonly Painter Full; public readonly string[] Args;
         public static string Exe { get { return Assembly.GetExecutingAssembly().Location; } }
         readonly Dispatcher ui = Dispatcher.CurrentDispatcher; readonly List<Layer> layers = new List<Layer>(); DispatcherTimer minute; Press press; WF.NotifyIcon tray; Gallery gallery; int turn; public string LastError;
-        static string Tag { get { string c = Environment.GetEnvironmentVariable("RUSTYFILES_CONFIG_DIR"); return "Local\\scenery-" + (c == null ? "user" : ((uint)c.ToUpperInvariant().GetHashCode()).ToString("x")); } }
+        static string Tag { get { string c = Environment.GetEnvironmentVariable("RUSTYFILES_CONFIG_DIR"); return "Local\\orchard-" + (c == null ? "user" : ((uint)c.ToUpperInvariant().GetHashCode()).ToString("x")); } }
 
-        public static string DataDir() { return Path.Combine(Environment.GetEnvironmentVariable("RUSTYFILES_CONFIG_DIR") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "scenery"); }
+        public static string DataDir() { return Path.Combine(Environment.GetEnvironmentVariable("RUSTYFILES_CONFIG_DIR") ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "orchard"); }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         public static bool AtSignIn
         {
-            get { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Scenery") != null; }
+            get { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Orchard") != null; }
             set
             {
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
-                    if (!value) k.DeleteValue("Scenery", false);
+                    if (!value) k.DeleteValue("Orchard", false);
                     else
                     {
                         // through `current`, so that it still starts after an update
-                        string cur = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Exe)) ?? "", "current", "scenery.exe");
-                        k.SetValue("Scenery", "\"" + (File.Exists(cur) ? cur : Exe) + "\" --background");
+                        string cur = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Exe)) ?? "", "current", "orchard.exe");
+                        k.SetValue("Orchard", "\"" + (File.Exists(cur) ? cur : Exe) + "\" --background");
                     }
             }
         }
+
+        /// Whether the sign-in entry starts a copy in this folder, and not one installed elsewhere.
+        static bool Mine { get { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) { string v = k == null ? null : k.GetValue("Orchard") as string, root = Path.GetDirectoryName(Path.GetDirectoryName(Exe)) ?? ""; return v != null && v.IndexOf(root + "\\", StringComparison.OrdinalIgnoreCase) >= 0; } } }
 
         [STAThread]
         public static int Main(string[] args)
@@ -65,7 +68,7 @@ namespace Scenery
                 if (undo)
                 {
                     if (!mine) { quit.Set(); try { mine = one.WaitOne(15000); } catch (AbandonedMutexException) { mine = true; } }
-                    AtSignIn = false; Lock.Off(); if (mine) one.ReleaseMutex(); return 0;
+                    if (Mine) AtSignIn = false; Lock.Off(); if (mine) one.ReleaseMutex(); return 0;
                 }
                 if (!mine) { if (!args.Contains("--background")) open.Set(); return 0; }
                 try { new App(args).Run(open, quit, !args.Contains("--background")); } finally { one.ReleaseMutex(); }
@@ -104,6 +107,7 @@ namespace Scenery
             EventHandler display = (o, e) => ui.BeginInvoke((Action)(() => { if (Store.S.On && !layers.Select(l => l.Area).SequenceEqual(WF.Screen.AllScreens.Select(x => x.Bounds))) Refresh(); }));
             PowerModeChangedEventHandler power = (o, e) => { if (e.Mode == PowerModes.Resume) ui.BeginInvoke((Action)(() => { Refresh(); Next(); })); };
             SystemEvents.DisplaySettingsChanged += display; SystemEvents.PowerModeChanged += power;
+            try { Lock.Again(); } catch (Exception e) { Log(e); }
             Refresh(); if (show) ui.BeginInvoke(DispatcherPriority.Background, (Action)Open);
             Warm(); DispatcherTimer soon = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromSeconds(3) }; soon.Tick += (o, e) => { soon.Stop(); if (gallery == null) Rehearse(); }; soon.Start(); app.Run();
             SystemEvents.DisplaySettingsChanged -= display; SystemEvents.PowerModeChanged -= power; a.Unregister(null); b.Unregister(null);
@@ -156,7 +160,7 @@ namespace Scenery
             mc.Click += (o, e) => Try(() => MacOn(mac == null)); WF.ToolStripMenuItem rc = new WF.ToolStripMenuItem("Use rustyfiles' colors"); m.Items.Insert(m.Items.IndexOf(mc) + 1, rc); rc.Click += (o, e) => { MacState q = mac != null ? mac.S : Mac.Load(); q.Own = !q.Own; Look.Follow = !q.Own; if (mac != null) { mac.Save(); mac.Looked(); } else Mac.Write(q); };
             m.Opening += (o, e) => { mc.Checked = mac != null; rc.Checked = !(mac != null ? mac.S : Mac.Load()).Own; on.Checked = Store.S.On; lp.Checked = Store.S.LongPress; sw.Checked = Store.S.Swipe; st.Checked = AtSignIn; };
             Icon i; try { i = Icon.ExtractAssociatedIcon(Exe); } catch (Exception) { i = SystemIcons.Application; }
-            tray = new WF.NotifyIcon { Icon = i, Text = "Scenery: long-press the desktop", ContextMenuStrip = m, Visible = true }; tray.MouseClick += (o, e) => { if (e.Button == WF.MouseButtons.Left) Open(); };
+            tray = new WF.NotifyIcon { Icon = i, Text = "Orchard: long-press the desktop", ContextMenuStrip = m, Visible = true }; tray.MouseClick += (o, e) => { if (e.Button == WF.MouseButtons.Left) Open(); };
         }
 
         Renderer.Places at;

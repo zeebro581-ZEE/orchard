@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace Scenery
+namespace Orchard
 {
     static class Pads
     {
@@ -20,6 +20,16 @@ namespace Scenery
     static class Check
     {
         static void Wait(int ms) { DispatcherFrame f = new DispatcherFrame(); DispatcherTimer t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += (o, e) => { t.Stop(); f.Continue = false; }; t.Start(); Dispatcher.PushFrame(f); }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetGuiResources(IntPtr p, uint f);
+        /// Everything that opens, opened and closed again and again: what the program holds must come to rest.
+        static int Leak(string[] a, App app, int bad)
+        {
+            Mac.Away = -6000; var sb = System.Windows.Forms.Screen.PrimaryScreen.Bounds; Pix wall = app.Full.Draw(app.Store.Active, sb.Width, sb.Height, new Renderer.Places()); Mac m = new Mac(); m.S.Widgets.Clear(); double x = 20; foreach (string q in new[] { "prayer", "calendar", "clock", "world", "photo", "music" }) { m.S.Widgets.Add(new WidgetSpot { Kind = q, Size = Widgets_.Of(q).Sizes.Substring(0, 1), X = x, Y = 60 }); x += 190; } m.Start(wall); Wait(1500); string state = app.Store.S.Active;
+            Action<int> rounds = n => { for (int i = 0; i < n; i++) { m.Show(new MacControl(m)); Wait(90); m.Shut(); m.Show(new MacDay(m)); Wait(90); m.Shut(); m.Show(new MacMenu(m, 90, 30, m.Menu("Edit", IntPtr.Zero, "Chrome"))); Wait(60); m.Shut(); m.Edit(); Wait(120); m.Shut(); m.Show(new MacSpot(m, false)); Wait(90); m.Shut(); foreach (MacWidget w in new List<MacWidget>(m.All)) { string z = Widgets_.Of(w.Spot.Kind).Sizes; w.Spot.Size = z[(z.IndexOf(w.Spot.Size) + 1) % z.Length].ToString(); m.Again(w); } Wait(200); if (i % 3 == 0) { Gallery g = new Gallery(app.Store) { ShowActivated = false, Topmost = false, Left = -6000 }; g.Show(); Wait(350); g.Close(); } } };
+            List<double[]> seen = new List<double[]>(); Action<string> read = s => { Wait(2500); GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); Wait(500); using (var p = System.Diagnostics.Process.GetCurrentProcess()) { double[] v = { p.PrivateMemorySize64 / 1048576.0, p.HandleCount, GetGuiResources(p.Handle, 0), GetGuiResources(p.Handle, 1), p.Threads.Count }; seen.Add(v); Console.WriteLine(s.PadRight(18) + "private " + v[0].ToString("0") + " MiB, handles " + v[1] + ", GDI " + v[2] + ", USER " + v[3] + ", threads " + v[4]); } };
+            rounds(6); read("warm"); rounds(10); read("after 10"); rounds(10); read("after 20"); rounds(10); read("after 30"); double[] b = seen[1], e = seen[3]; if (e[0] - b[0] > 40 || e[1] - b[1] > 60 || e[2] - b[2] > 20 || e[3] - b[3] > 10) { bad++; Console.WriteLine("GROWS"); } m.Dispose(); if (app.LastError != null) { Console.WriteLine("LOGGED " + app.LastError); bad++; } Console.WriteLine(bad == 0 ? "OK" : "BAD"); return bad;
+        }
+
         static int Widgets(string[] a, App app, int bad)
         {
                 Mac.Away = -6000; var sb = System.Windows.Forms.Screen.PrimaryScreen.Bounds; Pix wall = app.Full.Draw(app.Store.Active, sb.Width, sb.Height, new Renderer.Places()); Mac m = new Mac(); m.S.Widgets.Clear(); foreach (string q in new[] { "weather", "currency", "system", "music", "usage" }) m.S.Widgets.Add(new WidgetSpot { Kind = q, Size = Widgets_.Of(q).Sizes.Substring(0, 1), X = 50, Y = 50 }); m.S.Todos.Clear(); foreach (string q in new[] { "Spring cleaning", "Volunteer project", "Family vacation", "Call the bank" }) m.S.Todos.Add(new Todo { Text = q }); m.S.Notes.Clear(); foreach (string q in new[] { "Ideas\nA clock that melts", "Shopping\nMilk, dates, bread", "Trip\nPack the charger" }) m.S.Notes.Add(new Note { Text = q, When = DateTime.Now }); m.S.Used = new Dictionary<string, double> { { "Claude", 7900 }, { "Chrome", 5400 }, { "WhatsApp", 2100 }, { "Finder", 900 }, { "Firefox", 600 } }; m.S.UsedDay = DateTime.Now.ToString("yyyy-MM-dd"); m.S.Dock = Mac.First(Shell.Apps()); m.Start(wall); Wait(13500);
@@ -50,6 +60,7 @@ namespace Scenery
                 foreach (string d in Pads.All()) Console.WriteLine("touchpad: " + d);
             }
             { var b = System.Windows.Forms.Screen.PrimaryScreen.Bounds; app.ReadyAt = new Renderer.Places(); Pix p = app.Full.Draw(app.Store.Active, b.Width, b.Height, app.ReadyAt); app.Ready = BitmapSource.Create(p.W, p.H, 96, 96, PixelFormats.Bgr32, null, p.B, p.W * 4); app.Ready.Freeze(); }
+            if (a.Length > 1 && a[1] == "leak") return Leak(a, app, bad);
             if (a.Length > 1 && a[1] == "widgets") return Widgets(a, app, bad);
             if (a.Length > 1 && a[1] == "mac")
             {
@@ -66,7 +77,7 @@ namespace Scenery
             }
             if (a.Length > 1 && a[1] == "lock")
             {
-                Lock.Off(); Lock.On(5); bool on = Lock.Minutes == 5; Lock.On(10); on &= Lock.Minutes == 10; Lock.Off(); on &= Lock.Minutes == 0; using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\SceneryTest")) on &= k == null || k.ValueCount == 0; Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\SceneryTest", false); Console.WriteLine("lock settings on, changed, and put back: " + on); if (!on) bad++;
+                Lock.Off(); Lock.On(5); bool on = Lock.Minutes == 5; Lock.On(10); on &= Lock.Minutes == 10; using (var k0 = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\OrchardTest")) k0.SetValue("SCRNSAVE.EXE", @"C:\gone\orchard.scr"); Lock.Again(); using (var k0 = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\OrchardTest")) on &= File.Exists((string)k0.GetValue("SCRNSAVE.EXE")); Lock.Off(); on &= Lock.Minutes == 0; using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\OrchardTest")) on &= k == null || k.ValueCount == 0; Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\OrchardTest", false); Console.WriteLine("lock settings on, changed, and put back: " + on); if (!on) bad++;
                 LockView v = new LockView(app, System.Windows.Forms.Screen.PrimaryScreen) { ShowActivated = false, Topmost = false }; bool gone = false; v.Closed += (o, e) => gone = true; v.Show(); v.Left = -6000; Wait(2500); FrameworkElement r = (FrameworkElement)v.Content; RenderTargetBitmap b = new RenderTargetBitmap((int)r.ActualWidth, (int)r.ActualHeight, 96, 96, PixelFormats.Pbgra32); b.Render(r); PngBitmapEncoder p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(b)); using (FileStream f = File.Create(Path.Combine(a[0], "lock.png"))) p.Save(f); Console.WriteLine("still there: " + !gone); if (gone) bad++; v.Leave(); Wait(700); Console.WriteLine("gone after waking: " + gone); if (!gone) bad++; return bad;
             }
             App.Warm().Wait(); app.Rehearse(); Wait(1300); int slide = a.Length > 2 ? int.Parse(a[2]) : 0; if (slide != 0) { bool gone = false; Gallery z = new Gallery(app.Store, slide) { ShowActivated = false, Topmost = false }; z.Closed += (o, e) => gone = true; string was = app.Store.S.Active; z.Show(); z.Left = -6000; for (int i = 0; i < 100 && !gone; i++) Wait(50); Console.WriteLine("desktop slide: closed " + gone + ", other scene " + (was != app.Store.S.Active)); return gone && was != app.Store.S.Active ? 0 : 1; }

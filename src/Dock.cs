@@ -17,7 +17,7 @@ using System.Windows.Threading;
 using SD = System.Drawing;
 using WF = System.Windows.Forms;
 
-namespace Scenery
+namespace Orchard
 {
     /// The curve of a spring, for WPF's animations: fast away, a touch too far, at rest.
     sealed class SpringEase : EasingFunctionBase
@@ -192,7 +192,7 @@ namespace Scenery
 
         IEnumerable<Found> Actions()
         {
-            Func<string, string, int, Action, Found> a = (t, s, g, d) => new Found { Title = t, Sub = s, Sign = g, Do = d }; yield return a("Lock Screen", "System", 0xE72E, App.I.LockNow); yield return a(MacSys.Dark ? "Turn Dark Mode Off" : "Turn Dark Mode On", "Appearance", 0xE793, () => { bool d = !MacSys.Dark; Task.Run(() => MacSys.SetDark(d)); }); yield return a("Take a Screenshot", "Screenshot", 0xE722, () => MacSys.Run("ms-screenclip:")); yield return a("Add Reminder", "Reminders", 0xE73E, () => Of.Tap("reminders")); yield return a("New Note", "Notes", 0xE70F, () => Of.Tap("notes")); yield return a("Edit Widgets", "Desktop", 0xF246, Of.Edit); yield return a("Change Wallpaper", "Scenery", 0xEB9F, App.I.Open); yield return a("Show Desktop", "Desktop", 0xE7C4, () => MacSys.Keys("win+d")); yield return a("Sleep", "System", 0xE708, () => WF.Application.SetSuspendState(WF.PowerState.Suspend, false, false)); yield return a("System Settings", "Settings", 0xE713, () => MacSys.Run("ms-settings:")); yield return a("Play or Pause", "Music", 0xE768, () => Task.Run(() => MacSys.Media(0)));
+            Func<string, string, int, Action, Found> a = (t, s, g, d) => new Found { Title = t, Sub = s, Sign = g, Do = d }; yield return a("Lock Screen", "System", 0xE72E, App.I.LockNow); yield return a(MacSys.Dark ? "Turn Dark Mode Off" : "Turn Dark Mode On", "Appearance", 0xE793, () => { bool d = !MacSys.Dark; Task.Run(() => MacSys.SetDark(d)); }); yield return a("Take a Screenshot", "Screenshot", 0xE722, () => MacSys.Run("ms-screenclip:")); yield return a("Add Reminder", "Reminders", 0xE73E, () => Of.Tap("reminders")); yield return a("New Note", "Notes", 0xE70F, () => Of.Tap("notes")); yield return a("Edit Widgets", "Desktop", 0xF246, Of.Edit); yield return a("Change Wallpaper", "Orchard", 0xEB9F, App.I.Open); yield return a("Show Desktop", "Desktop", 0xE7C4, () => MacSys.Keys("win+d")); yield return a("Sleep", "System", 0xE708, () => WF.Application.SetSuspendState(WF.PowerState.Suspend, false, false)); yield return a("System Settings", "Settings", 0xE713, () => MacSys.Run("ms-settings:")); yield return a("Play or Pause", "Music", 0xE768, () => Task.Run(() => MacSys.Media(0)));
         }
         static string Sum(string s) { if (s.Length < 3 || !s.Any(char.IsDigit) || !s.All(c => char.IsDigit(c) || " .+-*/()%".IndexOf(c) >= 0) || !s.Trim().TrimStart('-').Any(c => "+-*/%".IndexOf(c) >= 0)) return null; try { using (System.Data.DataTable t = new System.Data.DataTable()) { double v = Convert.ToDouble(t.Compute(System.Text.RegularExpressions.Regex.Replace(s, @"(?<![\d.])(\d+)(?![\d.])", "$1.0"), null)); return double.IsNaN(v) || double.IsInfinity(v) ? null : v.ToString("0.##########", System.Globalization.CultureInfo.InvariantCulture); } } catch (Exception) { return null; } }
         static int Fits(string name, string q) { int i = name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase); return i == 0 ? 0 : i > 0 && !char.IsLetterOrDigit(name[i - 1]) ? 1 : i > 0 ? 2 : -1; }

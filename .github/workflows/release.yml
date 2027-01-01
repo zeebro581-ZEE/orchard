@@ -33,5 +33,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content VERSION -Raw).Trim(); if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "the tag $env:GITHUB_REF_NAME is not v$v" }
-          gh release create $env:GITHUB_REF_NAME --title "Scenery $v" --notes "Built by this repository's workflow from $env:GITHUB_REF_NAME ($env:GITHUB_SHA)." "dist/scenery-$v-x64.zip" dist/scenery-256.png dist/addons-entry.json
+          gh release create $env:GITHUB_REF_NAME --title "Orchard $v" --notes "Built by this repository's workflow from $env:GITHUB_REF_NAME ($env:GITHUB_SHA)." "dist/orchard-$v-x64.zip" dist/orchard-256.png dist/addons-entry.json
           if ($LASTEXITCODE) { throw 'the release was not made' }
