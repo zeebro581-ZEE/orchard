@@ -4,7 +4,7 @@
   "version": "",
   "license": "MIT",
   "by": "community",
-  "author": "",
+  "author": "Zeebro",
   "experimental": true,
   "source": "",
   "files": { "x64": { "url": "", "sha256": "", "size": 0 } },
@@ -12,6 +12,6 @@
   "icon": "",
   "screenshots": [],
   "summary": "A wallpaper gallery with a glass clock, and a Mac-style desktop: menu bar, Dock, search and 26 kinds of widgets",
-  "description": "Hold the mouse button on the empty desktop and it becomes a card in a gallery of your wallpapers, with a clock that can stand behind the subject of a photo. The Mac-style desktop is off until you turn it on: a menu bar, a Dock that takes the place of Windows' taskbar while it is on, search, and widgets in up to three sizes, such as prayer times with the time since the last adhan, weather, calendar, photos and reminders. Network: the weather widget sends the position of the city you picked to api.open-meteo.com every half hour; the currency widget asks open.er-api.com for rates twice a day and sends nothing. Without these two widgets Orchard stays offline. The prayer, Qibla and sun widgets can ask Windows for your location; it is used and kept on this computer only. No telemetry. Orchard follows rustyfiles' light or dark theme and accent; text size and font are its own. Settings, notes and copies of your wallpapers stay in %APPDATA%\\orchard after removal. Removing it takes away the sign-in entry and puts back the taskbar and your screen saver settings.",
+  "description": "Made by Zeebro. Hold the mouse button on the empty desktop and it becomes a card in a gallery of your wallpapers, with a clock that can stand behind the subject of a photo. The Mac-style desktop is off until you turn it on: a menu bar, a Dock that takes the place of Windows' taskbar while it is on, search, and widgets in up to three sizes, such as prayer times with the time since the last adhan, weather, calendar, photos and reminders. Network: the weather widget sends the position of the city you picked to api.open-meteo.com every half hour; the currency widget asks open.er-api.com for rates twice a day and sends nothing. Without these two widgets Orchard stays offline. The prayer, Qibla and sun widgets can ask Windows for your location; it is used and kept on this computer only. No telemetry. Orchard follows rustyfiles' light or dark theme and accent; text size and font are its own. Settings, notes and copies of your wallpapers stay in %APPDATA%\\orchard after removal. Removing it takes away the sign-in entry and puts back the taskbar and your screen saver settings.",
   "usage": "Press Open for the gallery, or hold the mouse button on the empty desktop, or press Ctrl+Alt+W. rustyfiles needs live wallpaper support turned on. Everything else is in the menu of the tray icon: Mac desktop, Lock view, Start with Windows and Use rustyfiles' colors. Right-click a widget for its size, city and settings, or Edit Widgets to add more. The Dock appears only while rustyfiles' own Dock is off."
 }

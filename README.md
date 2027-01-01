@@ -2,7 +2,7 @@
 
 # Orchard
 
-A wallpaper gallery and a Mac-style desktop for Windows, as a rustyfiles add-on.
+A wallpaper gallery and a Mac-style desktop for Windows, as a rustyfiles add-on. Made by Zeebro.
 
 ![Widgets](docs/widgets.png)
 
