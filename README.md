@@ -4,6 +4,8 @@
 
 A wallpaper gallery and a Mac-style desktop for Windows, as a rustyfiles add-on. Made by Zeebro.
 
+![The wallpaper gallery, with the Glow wallpaper in the middle](docs/gallery.png)
+
 ![Widgets](docs/widgets.png)
 
 Hold the mouse button on the empty desktop: it shrinks into a card among your other wallpapers. Swipe, click one to use it, or press Customize.
