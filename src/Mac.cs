@@ -71,8 +71,8 @@ namespace Scenery
 
         static readonly Dictionary<string, Geometry> parsed = new Dictionary<string, Geometry>();
         public static Path Shape(string d, double w, double h, Brush fill, Brush line = null, double t = 1.6) { Geometry g; if (!parsed.TryGetValue(d, out g)) parsed[d] = g = Geometry.Parse(d); return new Path { Data = g, Width = w, Height = h, Stretch = Stretch.Uniform, Fill = fill, Stroke = line, StrokeThickness = t, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; }
-        /// Two hills and a sun: what stands at the left of the menu bar, unless there is an icons\\menu.png of the user's own.
-        public const string Hills = "M1,20 L8.6,7.4 L13,14.4 L15.4,10.9 L21.4,20 Z M17.2,3 A2.7,2.7 0 1 0 17.21,3 Z";
+        /// Three dots in a row, the middle one swelling like an icon of the Dock: what stands at the left of the menu bar, unless there is an icons\\menu.png of the user's own.
+        public const string Dots = "M3,8.2 A2.6,2.6 0 1 0 3.01,8.2 Z M10.6,4.2 A4.6,4.6 0 1 0 10.61,4.2 Z M18.2,8.2 A2.6,2.6 0 1 0 18.21,8.2 Z";
         public const string Switches = "M5,1 L15,1 A4,4 0 0 1 15,9 L5,9 A4,4 0 0 1 5,1 Z M5,3.4 A1.6,1.6 0 1 0 5.01,3.4 Z M5,11 L15,11 A4,4 0 0 1 15,19 L5,19 A4,4 0 0 1 5,11 Z M15,13.4 A1.6,1.6 0 1 0 15.01,13.4 Z";
 
         public static FrameworkElement Battery(double level, bool plugged, Brush b)
@@ -169,7 +169,7 @@ namespace Scenery
 
         void Head(UIElement e, double side, Func<List<Mi>> menu) { Border b = Item(e, side, q => Of.Show(new MacMenu(Of, Of_(q), Tall, menu()))); b.MouseEnter += (o, x) => { if (open != null && open != b && heads.Any(h => h.Key == open)) { Of.Shut(); Lit(b); Of.Show(new MacMenu(Of, Of_(b), Tall, menu())); } }; heads.Add(new KeyValuePair<Border, Func<List<Mi>>>(b, menu)); left.Children.Add(b); }
 
-        static FrameworkElement Mark(Brush k) { ImageSource own = MacDock.Mine("menu"); if (own == null) return M.Shape(M.Hills, 17, 15, k); return new Border { Width = 16, Height = 16, Background = k, OpacityMask = new ImageBrush(own) { Stretch = Stretch.Uniform } }; }
+        static FrameworkElement Mark(Brush k) { ImageSource own = MacDock.Mine("menu"); if (own == null) return M.Shape(M.Dots, 19, 11, k); return new Border { Width = 16, Height = 16, Background = k, OpacityMask = new ImageBrush(own) { Stretch = Stretch.Uniform } }; }
         public void Draw()
         {
             open = null; heads.Clear(); left.Children.Clear(); right.Children.Clear(); Brush k = Ink_; Head(Mark(k), 11, Of.Fruit); Head(M.T(app, 13.5, 700, k), 10, () => Of.AppMenu(Front, app)); foreach (string s in new[] { "File", "Edit", "View", "Go", "Window", "Help" }) { string n = s; Head(M.T(n, 13.5, 500, k), 10, () => Of.Menu(n, Front, app)); }

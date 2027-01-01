@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="96" alt="">
+
 # Scenery
 
 A wallpaper gallery and a Mac-style desktop for Windows, as a rustyfiles add-on.
